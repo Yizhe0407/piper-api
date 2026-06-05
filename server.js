@@ -13,6 +13,7 @@ app.post('/v1/audio/speech', (req, res) => {
     speed = 1.0,
     noise_scale,
     noise_scale_w,
+    sentence_silence,
   } = req.body;
 
   if (!model || typeof model !== 'string' || path.basename(model) !== model) {
@@ -45,6 +46,11 @@ app.post('/v1/audio/speech', (req, res) => {
   const numericNoiseScaleW = Number(noise_scale_w);
   if (Number.isFinite(numericNoiseScaleW)) {
     piperArgs.push('--noise_w', String(numericNoiseScaleW));
+  }
+
+  const numericSentenceSilence = Number(sentence_silence);
+  if (Number.isFinite(numericSentenceSilence) && numericSentenceSilence >= 0) {
+    piperArgs.push('--sentence-silence', String(numericSentenceSilence));
   }
 
   const piper = spawnSync('./piper/piper', piperArgs, {
